@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartHealth AI - Prediksi Penyakit</title>
+    <meta name="description" content="Sistem prediksi risiko Diabetes dan Hypertension berbasis AI.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{{ url_for('index') }}" class="navbar-brand">
+            <i class="fas fa-heartbeat"></i> SmartHealth AI
+        </a>
+        <div class="navbar-nav">
+            <a href="{{ url_for('index') }}" class="nav-link active">Home</a>
+            <a href="{{ url_for('diabetes_form') }}" class="nav-link">Diabetes</a>
+            <a href="{{ url_for('hypertension_form') }}" class="nav-link">Hypertension</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <section class="hero">
+            <h1>Cek Risiko Kesehatan Anda</h1>
+            <p>Sistem Prediksi Cerdas untuk mendeteksi risiko Diabetes dan Hypertension secara instan menggunakan Machine Learning.</p>
+        </section>
+
+        <div class="cards-grid">
+            <a href="{{ url_for('diabetes_form') }}" class="card">
+                <div class="card-icon"><i class="fas fa-cubes"></i></div>
+                <h3>Prediksi Diabetes</h3>
+                <p>Ketahui tingkat risiko Anda terhadap diabetes berdasarkan gaya hidup dan metrik kesehatan dasar.</p>
+                <span class="btn btn-primary">Mulai Prediksi <i class="fas fa-arrow-right" style="margin-left: 8px;"></i></span>
+            </a>
+
+            <a href="{{ url_for('hypertension_form') }}" class="card">
+                <div class="card-icon"><i class="fas fa-stethoscope"></i></div>
+                <h3>Prediksi Hypertension</h3>
+                <p>Analisis risiko darah tinggi (hipertensi) dengan mengisi kuesioner kesehatan singkat.</p>
+                <span class="btn btn-primary">Mulai Prediksi <i class="fas fa-arrow-right" style="margin-left: 8px;"></i></span>
+            </a>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 SmartHealth AI. Built for Educational & Prototype Purposes.</p>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediksi Diabetes - SmartHealth AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{{ url_for('index') }}" class="navbar-brand">
+            <i class="fas fa-heartbeat"></i> SmartHealth AI
+        </a>
+        <div class="navbar-nav">
+            <a href="{{ url_for('index') }}" class="nav-link">Home</a>
+            <a href="{{ url_for('diabetes_form') }}" class="nav-link active">Diabetes</a>
+            <a href="{{ url_for('hypertension_form') }}" class="nav-link">Hypertension</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="form-container">
+            <div class="form-header">
+                <h2>Prediksi Risiko Diabetes</h2>
+                <p>Silakan isi formulir di bawah ini dengan data kesehatan yang akurat untuk mendapatkan hasil prediksi yang optimal.</p>
+            </div>
+
+
+
+
+            <form action="{{ url_for('predict_diabetes') }}" method="POST">
+                <div class="form-grid">
+                    {% for feature in features %}
+                    <div class="form-group">
+                        <label for="{{ feature }}">
+                            {{ feature | replace('_', ' ') | title }}
+                            {% if translations.get(feature) %}
+                            <span style="font-weight: 400; color: #6c757d;">({{ translations.get(feature) }})</span>
+                            {% endif %}
+                        </label>
+                        {% set prev = form_data.get(feature, '') if form_data else '' %}
+                        {% if feature == 'gender' %}
+                        <select id="{{ feature }}" name="{{ feature }}" class="form-control" required>
+                            <option value="" disabled {% if not prev %}selected{% endif %}>Pilih Male / Female</option>
+                            <option value="Female" {% if prev == 'Female' %}selected{% endif %}>Female</option>
+                            <option value="Male" {% if prev == 'Male' %}selected{% endif %}>Male</option>
+                        </select>
+                        {% elif 'history' in feature or 'status' in feature or 'consumption' in feature %}
+                        <select id="{{ feature }}" name="{{ feature }}" class="form-control" required>
+                            <option value="" disabled {% if not prev %}selected{% endif %}>Pilih Yes / No</option>
+                            <option value="Yes" {% if prev == 'Yes' %}selected{% endif %}>Yes</option>
+                            <option value="No" {% if prev == 'No' %}selected{% endif %}>No</option>
+                        </select>
+                        {% elif feature == 'physical_activity_level' %}
+                        <select id="{{ feature }}" name="{{ feature }}" class="form-control" required>
+                            <option value="" disabled {% if not prev %}selected{% endif %}>Pilih Tingkat Aktivitas</option>
+                            <option value="Low" {% if prev == 'Low' %}selected{% endif %}>Low (Rendah)</option>
+                            <option value="Moderate" {% if prev == 'Moderate' %}selected{% endif %}>Moderate (Sedang)</option>
+                            <option value="High" {% if prev == 'High' %}selected{% endif %}>High (Tinggi)</option>
+                        </select>
+                        {% elif feature == 'age' %}
+                        <input type="number" id="{{ feature }}" name="{{ feature }}" class="form-control" required placeholder="{{ placeholders.get(feature, 'Contoh: 45') }}" value="{{ prev }}">
+                        {% elif feature == 'stress_level' %}
+                        <select id="{{ feature }}" name="{{ feature }}" class="form-control" required>
+                            <option value="" disabled {% if not prev %}selected{% endif %}>Pilih Tingkat Stres (1-10)</option>
+                            {% for i in range(1, 11) %}
+                            <option value="{{ i }}" {% if prev == i|string %}selected{% endif %}>{{ i }} – {% if i <= 3 %}Rendah{% elif i <= 6 %}Sedang{% else %}Tinggi{% endif %}</option>
+                            {% endfor %}
+                        </select>
+                        {% elif feature == 'sleep_hours' %}
+                        <input type="number" step="0.1" id="{{ feature }}" name="{{ feature }}" class="form-control" required placeholder="4.5 - 9.1 jam" min="4.5" max="9.1" value="{{ prev }}">
+                        {% else %}
+                        <input type="number" step="any" id="{{ feature }}" name="{{ feature }}" class="form-control" required placeholder="{{ placeholders.get(feature, 'Masukkan nilai') }}" value="{{ prev }}">
+                        {% endif %}
+
+                        {% if feature in descriptions %}
+                        <details style="margin-top: 6px;">
+                            <summary style="cursor: pointer; font-size: 0.8rem; color: #4a6cf7; font-weight: 600; list-style: none; display: flex; align-items: center; gap: 4px;">
+                                <i class="fas fa-info-circle"></i> Info Penjelasan
+                            </summary>
+                            <div style="margin-top: 6px; padding: 10px 14px; background: #f0f4ff; border-radius: 8px; border-left: 3px solid #4a6cf7; font-size: 0.82rem; color: #333; line-height: 1.4;">
+                                {{ descriptions[feature] | safe }}
+                            </div>
+                        </details>
+                        {% endif %}
+
+
+
+                        {% if feature == 'bmi' %}
+                        <details style="margin-top: 6px;">
+                            <summary style="cursor: pointer; font-size: 0.8rem; color: #4a6cf7; font-weight: 600; list-style: none; display: flex; align-items: center; gap: 4px;">
+                                📐 Lihat cara hitung BMI
+                            </summary>
+                            <div style="margin-top: 6px; padding: 10px 14px; background: #f0f4ff; border-radius: 8px; border-left: 3px solid #4a6cf7; font-size: 0.82rem; color: #333;">
+                                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                                    <em>BMI</em> =
+                                    <span style="display: inline-flex; flex-direction: column; align-items: center; line-height: 1.4;">
+                                        <span style="border-bottom: 1.5px solid #333; padding-bottom: 1px; white-space: nowrap;">Berat Badan (kg)</span>
+                                        <span style="white-space: nowrap;">Tinggi Badan (m)²</span>
+                                    </span>
+                                </div>
+                                <div style="color: #6c757d; font-size: 0.77rem;">Contoh: 70 kg ÷ (1.75)² = <strong>22.86</strong></div>
+                            </div>
+                        </details>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Proses Prediksi</button>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 SmartHealth AI. Built for Educational & Prototype Purposes.</p>
+    </footer>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var inputs = document.querySelectorAll('input[min], input[max]');
+        inputs.forEach(function(input) {
+            input.addEventListener('invalid', function() {
+                var min = input.getAttribute('min');
+                var max = input.getAttribute('max');
+                var val = parseFloat(input.value);
+                if (input.validity.rangeUnderflow) {
+                    input.setCustomValidity('Nilai minimal adalah ' + min + '.');
+                } else if (input.validity.rangeOverflow) {
+                    input.setCustomValidity('Nilai maksimal adalah ' + max + '.');
+                } else if (input.validity.valueMissing) {
+                    input.setCustomValidity('Kolom ini wajib diisi.');
+                } else {
+                    input.setCustomValidity('');
+                }
+            });
+            input.addEventListener('input', function() {
+                input.setCustomValidity('');
+            });
+        });
+    });
+    </script>
+</body>
+</html>

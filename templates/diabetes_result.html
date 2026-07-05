@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hasil Prediksi Diabetes - SmartHealth AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{{ url_for('index') }}" class="navbar-brand">
+            <i class="fas fa-heartbeat"></i> SmartHealth AI
+        </a>
+        <div class="navbar-nav">
+            <a href="{{ url_for('index') }}" class="nav-link">Home</a>
+            <a href="{{ url_for('diabetes_form') }}" class="nav-link active">Diabetes</a>
+            <a href="{{ url_for('hypertension_form') }}" class="nav-link">Hypertension</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="form-container" style="max-width: 600px; margin: auto;">
+            <div class="form-header">
+                <h2>Hasil Prediksi Diabetes</h2>
+                <p>Berikut adalah hasil analisis risiko diabetes berdasarkan data yang Anda masukkan.</p>
+            </div>
+
+            <div class="result-box {% if 'Tinggi' in result %}result-tinggi{% else %}result-rendah{% endif %}">
+                <div class="result-title">Tingkat Risiko: {{ result }}</div>
+                <div class="result-prob">Probabilitas: {{ probability }}</div>
+                <p style="margin-top: 1rem; font-size: 0.875rem;">
+                    Harap dicatat bahwa ini hanyalah prediksi berbasis AI dan tidak dapat menggantikan diagnosis medis profesional.
+                </p>
+            </div>
+
+            {% if insights %}
+            <div style="margin-top: 2rem; padding: 1.5rem; background: #fff; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; text-align: left;">
+                <h3 style="margin-top: 0; margin-bottom: 1rem; color: #2d3748; font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
+                    <i class="fas fa-stethoscope" style="color: #4a6cf7;"></i> Analisis Faktor Risiko Anda
+                </h3>
+                <ul style="margin: 0; padding-left: 20px; color: #4a5568; font-size: 0.95rem; line-height: 1.6;">
+                    {% for insight in insights %}
+                    <li style="margin-bottom: 8px;">{{ insight | safe }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                <!-- Tombol Prediksi Ulang: kirim kembali data lama ke halaman form -->
+                <form action="{{ url_for('diabetes_reload') }}" method="POST" style="display:inline;">
+                    {% for feature in features %}
+                    <input type="hidden" name="{{ feature }}" value="{{ form_data.get(feature, '') }}">
+                    {% endfor %}
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-redo"></i> Prediksi Ulang
+                    </button>
+                </form>
+
+                <!-- Tombol Input Baru: form bersih -->
+                <a href="{{ url_for('diabetes_form') }}" class="btn" style="background:#6c757d; color:#fff; padding: 0.75rem 1.5rem; border-radius: 8px; text-decoration: none; font-weight: 600;">
+                    <i class="fas fa-plus"></i> Input Data Baru
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 SmartHealth AI. Built for Educational & Prototype Purposes.</p>
+    </footer>
+</body>
+</html>
